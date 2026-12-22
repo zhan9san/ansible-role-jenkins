@@ -7,6 +7,7 @@
     jenkins_jcasc_template: jenkins.yaml.j2
     jenkins_version: "{{ lookup('env', 'JENKINS_VERSION') | default('2.541.3', true) }}"
     jenkins_plugin_file: "{{ 'plugins.txt' if (jenkins_version is version('2.528.3', '>')) else 'plugins-older.txt' }}"
+    jenkins_nginx_client_max_body_size: 20m
     jenkins_api_max_depth: 2
     jenkins_api_rate_limit: "10r/s"
   tasks:
