@@ -72,3 +72,23 @@
         - /api/json?depth=2
         - /view/all/itemCategories?depth=3
       when: jenkins_nginx_proxy | default(true) | bool
+
+- name: Verify Nginx request body limit
+  hosts: all
+  tasks:
+    # Jenkins may answer 200/403/503 below the limit; only the Nginx 413 matters
+    - name: Post request bodies below and above jenkins_nginx_client_max_body_size
+      ansible.builtin.shell:
+        cmd: >
+          set -o pipefail &&
+          head -c {{ item }} /dev/zero |
+          curl -s -o /dev/null -w '%{http_code}' -H 'Host: jenkins.example.com'
+          --data-binary @- http://127.0.0.1/login
+        executable: /bin/bash
+      loop:
+        - 11534336
+        - 22020096
+      register: body_limit
+      changed_when: false
+      failed_when: (body_limit.stdout == '413') != (item > 20971520)
+      when: jenkins_nginx_proxy | default(true) | bool
